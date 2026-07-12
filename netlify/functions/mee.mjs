@@ -47,7 +47,7 @@ async function createMoment(req) {
     ambience, lang, created: Date.now(),
   });
   await track("moment_created", id);
-  const base = process.env.URL || new URL(req.url).origin;
+  const base = new URL(req.url).origin;
   return Response.json({ id, url: `${base}/m/${id}` });
 }
 
@@ -63,7 +63,7 @@ async function momentPage(req, id) {
   const moment = await getStore("moments").get(id, { type: "json" });
   if (!moment) return Response.redirect(new URL("/", req.url), 302);
   await track("moment_opened", id);
-  const base = process.env.URL || new URL(req.url).origin;
+  const base = new URL(req.url).origin;
   const html = TEMPLATE
     .replace(/%%OG_TITLE%%/g, esc(OG_TITLES[moment.lang] || OG_TITLES.en))
     .replace(/%%OG_DESC%%/g, esc(moment.message || "Mee — breathe the moment"))
